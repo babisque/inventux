@@ -17,6 +17,9 @@ Terminal UI first, GUI later. Specs live in `specs/`; read the relevant one befo
 ## Conventions
 - Code, docs, specs and UI strings in English.
 - Prefer small functions and plain structs; no abstraction without a second use.
+- Syntactic sugar is welcome when it makes code easier to read; never write code that is hard to read and interpret.
+- One idea per line: no dense one-liners or nested closures; split long iterator chains.
+- No comments, including doc comments, unless extremely necessary (something code cannot express and that would cause a bug if missed).
 - Every new feature ships with tests.
 - Support any distro: package managers are separate providers, and a missing one is never an error.
 - Run without root. Report unreadable paths as "no access" instead of skipping them silently.

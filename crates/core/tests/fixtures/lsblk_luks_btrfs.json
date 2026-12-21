@@ -1,0 +1,169 @@
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "path": "/dev/sda",
+         "type": "disk",
+         "size": 480103981056,
+         "fstype": null,
+         "label": null,
+         "model": "CT480BX500SSD1",
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sda1",
+               "path": "/dev/sda1",
+               "type": "part",
+               "size": 480102055936,
+               "fstype": "ntfs",
+               "label": "Arquivos",
+               "model": null,
+               "mountpoints": [
+                   "/mnt/arquivos"
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "path": "/dev/sdb",
+         "type": "disk",
+         "size": 240057409536,
+         "fstype": null,
+         "label": null,
+         "model": "KINGSTON SA400S37240G",
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sdb1",
+               "path": "/dev/sdb1",
+               "type": "part",
+               "size": 16777216,
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdb2",
+               "path": "/dev/sdb2",
+               "type": "part",
+               "size": 127911591936,
+               "fstype": "ntfs",
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdb3",
+               "path": "/dev/sdb3",
+               "type": "part",
+               "size": 936378368,
+               "fstype": "ntfs",
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdb4",
+               "path": "/dev/sdb4",
+               "type": "part",
+               "size": 314572800,
+               "fstype": "vfat",
+               "label": "EFI",
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdb5",
+               "path": "/dev/sdb5",
+               "type": "part",
+               "size": 2147483648,
+               "fstype": "vfat",
+               "label": "OMARCHY_EFI",
+               "model": null,
+               "mountpoints": [
+                   "/boot"
+               ]
+            },{
+               "name": "sdb6",
+               "path": "/dev/sdb6",
+               "type": "part",
+               "size": 108727894016,
+               "fstype": "crypto_LUKS",
+               "label": null,
+               "model": null,
+               "mountpoints": [],
+               "children": [
+                  {
+                     "name": "omarchy_root",
+                     "path": "/dev/mapper/omarchy_root",
+                     "type": "crypt",
+                     "size": 108711116800,
+                     "fstype": "btrfs",
+                     "label": "omarchy-root-image",
+                     "model": null,
+                     "mountpoints": [
+                         "/var/log", "/var/cache/pacman/pkg", "/home", "/"
+                     ]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdc",
+         "path": "/dev/sdc",
+         "type": "disk",
+         "size": 500107862016,
+         "fstype": null,
+         "label": null,
+         "model": "ST500DM002-1BD142",
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "sdc1",
+               "path": "/dev/sdc1",
+               "type": "part",
+               "size": 104857600,
+               "fstype": "vfat",
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdc2",
+               "path": "/dev/sdc2",
+               "type": "part",
+               "size": 500000537088,
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdc3",
+               "path": "/dev/sdc3",
+               "type": "part",
+               "size": 1048576,
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            },{
+               "name": "sdc4",
+               "path": "/dev/sdc4",
+               "type": "part",
+               "size": 353280,
+               "fstype": null,
+               "label": null,
+               "model": null,
+               "mountpoints": []
+            }
+         ]
+      },{
+         "name": "zram0",
+         "path": "/dev/zram0",
+         "type": "disk",
+         "size": 8589934592,
+         "fstype": "swap",
+         "label": "zram0",
+         "model": null,
+         "mountpoints": [
+             "[SWAP]"
+         ]
+      }
+   ]
+}

@@ -1,0 +1,74 @@
+{
+   "blockdevices": [
+      {
+         "name": "loop0",
+         "path": "/dev/loop0",
+         "type": "loop",
+         "size": 67108864,
+         "fstype": "squashfs",
+         "label": null,
+         "model": null,
+         "mountpoints": ["/snap/core20/1974"]
+      },{
+         "name": "sr0",
+         "path": "/dev/sr0",
+         "type": "rom",
+         "size": 1073741312,
+         "fstype": null,
+         "label": null,
+         "model": "DVD-RW",
+         "mountpoints": []
+      },{
+         "name": "nvme0n1",
+         "path": "/dev/nvme0n1",
+         "type": "disk",
+         "size": 512110190592,
+         "fstype": null,
+         "label": null,
+         "model": "Samsung SSD 980 512GB",
+         "mountpoints": [],
+         "children": [
+            {
+               "name": "nvme0n1p1",
+               "path": "/dev/nvme0n1p1",
+               "type": "part",
+               "size": 536870912,
+               "fstype": "vfat",
+               "label": null,
+               "model": null,
+               "mountpoints": ["/boot/efi"]
+            },{
+               "name": "nvme0n1p2",
+               "path": "/dev/nvme0n1p2",
+               "type": "part",
+               "size": 511572271104,
+               "fstype": "LVM2_member",
+               "label": null,
+               "model": null,
+               "mountpoints": [],
+               "children": [
+                  {
+                     "name": "vg0-root",
+                     "path": "/dev/mapper/vg0-root",
+                     "type": "lvm",
+                     "size": 107374182400,
+                     "fstype": "ext4",
+                     "label": null,
+                     "model": null,
+                     "mountpoints": ["/"]
+                  },{
+                     "name": "vg0-swap",
+                     "path": "/dev/mapper/vg0-swap",
+                     "type": "lvm",
+                     "size": 8589934592,
+                     "fstype": "swap",
+                     "label": null,
+                     "model": null,
+                     "mountpoints": ["[SWAP]"]
+                  }
+               ]
+            }
+         ]
+      }
+   ]
+}

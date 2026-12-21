@@ -1,23 +1,31 @@
-# Cache and leftovers (read-only)
+# Project Specification: Cache and leftovers
 
-## Cache and temporary files
-- pacman cache (`/var/cache/pacman/pkg`), system journal, `~/.cache`, `/tmp`
-- Orphan packages: `pacman -Qdtq`
+## 1. Overview and Goal
+* **Purpose:** Report cache, temporary files and folders that may remain from removed apps. Read-only.
+* **Success criteria:** Each item shows size, path, last modified date, confidence and the reason.
 
-## Possible leftovers
-Look in `~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache` and `~/.var/app`.
+## 2. Tech Stack and Architecture
+* **Cache:** `/var/cache/pacman/pkg`, system journal, `~/.cache`, `/tmp`.
+* **Orphan packages:** `pacman -Qdtq`.
+* **Leftover locations:** `~/.config`, `~/.local/share`, `~/.local/state`, `~/.cache`, `~/.var/app`.
 
-| Confidence | Rule |
-|---|---|
-| High | `~/.var/app/<id>` whose Flatpak is not installed |
-| Medium | Name matches no installed package, `.desktop` entry or binary in `PATH` |
-| Unknown | Anything ambiguous |
+## 3. Executable Commands
+* **Dev:** `cargo run -p inventux`
+* **Tests:** `cargo test -p inventux-core leftovers`
+* **Lint:** `cargo clippy --workspace --all-targets -- -D warnings`
+* **Format:** `cargo fmt --all --check`
 
-## Behavior
-- Show size, path, last modified date, confidence and the reason.
-- Never call an item "safe to delete".
-- Maintain an ignore list in code for desktop, shell and system folders.
-- Apps installed outside package managers (AppImage, cargo, npm) can cause false positives.
+## 4. Project Structure
+* `crates/core/src/leftovers.rs`: rules and ignore list.
+* `crates/cli/src/tui/leftovers.rs`: screen.
 
-## Done when
-Tests with a fake home and a fake package list cover every confidence level.
+## 5. Code Style and Conventions
+* **High:** `~/.var/app/<id>` whose Flatpak is not installed.
+* **Medium:** name matches no installed package, `.desktop` entry or binary in `PATH`.
+* **Unknown:** anything ambiguous.
+* Tests use a fake home and package list and cover every level.
+
+## 6. Boundaries
+* **Always:** Ignore desktop, shell and system folders, and warn that AppImage, cargo and npm installs can cause false positives.
+* **Ask first:** Before adding a rule with high confidence.
+* **Never:** Call an item "safe to delete" or delete it.

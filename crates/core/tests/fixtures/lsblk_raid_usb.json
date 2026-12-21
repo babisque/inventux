@@ -1,0 +1,80 @@
+{
+   "blockdevices": [
+      {
+         "name": "sda",
+         "path": "/dev/sda",
+         "type": "disk",
+         "size": 1000204886016,
+         "fstype": null,
+         "label": null,
+         "model": "WDC WD10EZEX",
+         "mountpoints": [null],
+         "children": [
+            {
+               "name": "sda1",
+               "path": "/dev/sda1",
+               "type": "part",
+               "size": 1000203837440,
+               "fstype": "linux_raid_member",
+               "label": "nas:0",
+               "model": null,
+               "mountpoints": [null],
+               "children": [
+                  {
+                     "name": "md0",
+                     "path": "/dev/md0",
+                     "type": "raid1",
+                     "size": 1000069595136,
+                     "fstype": "ext4",
+                     "label": "data",
+                     "model": null,
+                     "mountpoints": ["/srv/data"]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdb",
+         "path": "/dev/sdb",
+         "type": "disk",
+         "size": 1000204886016,
+         "fstype": null,
+         "label": null,
+         "model": "WDC WD10EZEX",
+         "mountpoints": [null],
+         "children": [
+            {
+               "name": "sdb1",
+               "path": "/dev/sdb1",
+               "type": "part",
+               "size": 1000203837440,
+               "fstype": "linux_raid_member",
+               "label": "nas:0",
+               "model": null,
+               "mountpoints": [null],
+               "children": [
+                  {
+                     "name": "md0",
+                     "path": "/dev/md0",
+                     "type": "raid1",
+                     "size": 1000069595136,
+                     "fstype": "ext4",
+                     "label": "data",
+                     "model": null,
+                     "mountpoints": ["/srv/data"]
+                  }
+               ]
+            }
+         ]
+      },{
+         "name": "sdc",
+         "path": "/dev/sdc",
+         "type": "disk",
+         "size": 31457280000,
+         "fstype": "vfat",
+         "label": "USBSTICK",
+         "model": "DataTraveler 3.0",
+         "mountpoints": ["/run/media/user/USBSTICK"]
+      }
+   ]
+}
