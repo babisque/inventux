@@ -1,11 +1,12 @@
 use inventux_core::disks::{self, Device, DisksError, Usage};
 use ratatui::Frame;
 use ratatui::crossterm::event::KeyCode;
-use ratatui::layout::{Alignment, Constraint, Layout, Rect};
+use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Style, Stylize};
-use ratatui::text::{Line, Text};
+use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState, Wrap};
 
+use super::widgets::{draw_message, percent_bar, right_aligned};
 use crate::format::human_size;
 
 const HEADER: [&str; 6] = [
@@ -24,7 +25,6 @@ const COLUMN_WIDTHS: [Constraint; 6] = [
     Constraint::Length(13),
     Constraint::Fill(1),
 ];
-const BAR_WIDTH: usize = 8;
 const LOW_SPACE_PERCENT: u64 = 90;
 
 pub struct DisksScreen {
@@ -50,7 +50,7 @@ impl DisksScreen {
         Self::new(disks::list_disks())
     }
 
-    fn new(disks: Result<Vec<Device>, DisksError>) -> Self {
+    pub fn new(disks: Result<Vec<Device>, DisksError>) -> Self {
         let table = TableState::new().with_selected(0);
         Self { disks, table }
     }
@@ -62,6 +62,14 @@ impl DisksScreen {
             KeyCode::Char('r') => self.refresh(),
             _ => {}
         }
+    }
+
+    pub fn selected_mounted_device(&self) -> Option<&Device> {
+        let disks = self.disks.as_ref().ok()?;
+        let entries = flatten(disks);
+        let selected = entries.get(self.table.selected()?)?;
+        let is_mounted = !selected.device.mountpoints.is_empty();
+        is_mounted.then_some(selected.device)
     }
 
     fn refresh(&mut self) {
@@ -79,7 +87,8 @@ impl DisksScreen {
         ]);
         let [main_area, details_area, help_area] = frame.area().layout(&areas);
 
-        frame.render_widget(help_line(), help_area);
+        let can_open = self.selected_mounted_device().is_some();
+        frame.render_widget(help_line(can_open), help_area);
         match &self.disks {
             Ok(disks) if disks.is_empty() => draw_message(frame, main_area, "No disks found."),
             Ok(disks) => {
@@ -201,19 +210,11 @@ fn percent_cell(usage: Usage) -> Cell<'static> {
     let Some(percent) = disks::used_percent(usage.used, usage.available) else {
         return Cell::new("");
     };
-    let bar = usage_bar(percent);
-    let cell = Cell::new(format!("{bar} {percent:>3}%"));
+    let cell = Cell::new(percent_bar(percent));
     if percent >= LOW_SPACE_PERCENT {
         return cell.red();
     }
     cell
-}
-
-fn usage_bar(percent: u64) -> String {
-    let exact_width = percent as f64 / 100.0 * BAR_WIDTH as f64;
-    let filled = exact_width.round() as usize;
-    let empty = BAR_WIDTH.saturating_sub(filled);
-    "█".repeat(filled) + &"░".repeat(empty)
 }
 
 fn short_mountpoints(device: &Device) -> String {
@@ -293,27 +294,16 @@ fn mountpoints_text(device: &Device) -> String {
     format!("Mounted on: {}", mountpoints.join("  "))
 }
 
-fn draw_message(frame: &mut Frame, area: Rect, message: &str) {
-    let paragraph = Paragraph::new(message).wrap(Wrap { trim: true });
-    frame.render_widget(paragraph, area);
-}
-
-fn help_line() -> Line<'static> {
-    Line::from("↑↓ move   r refresh   q quit").dim()
-}
-
-fn right_aligned(text: impl Into<String>) -> Cell<'static> {
-    let text = Text::from(text.into());
-    Cell::new(text.alignment(Alignment::Right))
+fn help_line(can_open: bool) -> Line<'static> {
+    let open_help = if can_open { "enter open   " } else { "" };
+    Line::from(format!("↑↓ move   {open_help}r refresh   q quit")).dim()
 }
 
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
 
-    use ratatui::Terminal;
-    use ratatui::backend::TestBackend;
-
+    use super::super::widgets::test_support;
     use super::*;
 
     const GIB: u64 = 1024 * 1024 * 1024;
@@ -376,18 +366,7 @@ mod tests {
     }
 
     fn render_with_height(screen: &mut DisksScreen, height: u16) -> Vec<String> {
-        let backend = TestBackend::new(80, height);
-        let mut terminal = Terminal::new(backend).unwrap();
-        terminal.draw(|frame| screen.draw(frame)).unwrap();
-
-        let buffer = terminal.backend().buffer();
-        let rows = buffer.content().chunks(80);
-        rows.map(row_text).collect()
-    }
-
-    fn row_text(cells: &[ratatui::buffer::Cell]) -> String {
-        let text: String = cells.iter().map(|cell| cell.symbol()).collect();
-        text.trim_end().to_owned()
+        test_support::render(height, |frame| screen.draw(frame))
     }
 
     #[test]
@@ -453,6 +432,21 @@ mod tests {
         let mut screen = DisksScreen::new(Ok(vec![disk]));
         let lines = render(&mut screen);
         assert!(lines[1].ends_with("unknown"));
+    }
+
+    #[test]
+    fn only_mounted_devices_can_be_opened() {
+        let mut screen = DisksScreen::new(Ok(vec![sample_disk()]));
+        assert!(screen.selected_mounted_device().is_none());
+        assert_eq!(render(&mut screen)[23], "↑↓ move   r refresh   q quit");
+
+        screen.table.select(Some(3));
+        let device = screen.selected_mounted_device().unwrap();
+        assert_eq!(device.name, "root");
+        assert_eq!(
+            render(&mut screen)[23],
+            "↑↓ move   enter open   r refresh   q quit"
+        );
     }
 
     #[test]
