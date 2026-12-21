@@ -1,3 +1,4 @@
+mod apps;
 mod disks;
 mod folders;
 mod widgets;
@@ -6,21 +7,36 @@ use std::io;
 use std::time::Duration;
 
 use anyhow::Context;
+use inventux_core::apps::Inventory;
 use ratatui::crossterm::event::{self, KeyCode, KeyEvent, KeyModifiers};
 use ratatui::{DefaultTerminal, Frame};
 
+use apps::AppsScreen;
 use disks::DisksScreen;
-use folders::{FoldersScreen, Next};
+use folders::FoldersScreen;
 
-const SCAN_REFRESH: Duration = Duration::from_millis(100);
+const BUSY_REFRESH: Duration = Duration::from_millis(100);
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Next {
+    Stay,
+    BackToDisks,
+}
 
 struct App {
     disks: DisksScreen,
-    folders: Option<FoldersScreen>,
+    screen: Screen,
+    list_apps: fn() -> Inventory,
+}
+
+enum Screen {
+    Disks,
+    Folders(FoldersScreen),
+    Apps(AppsScreen),
 }
 
 pub fn run() -> anyhow::Result<()> {
-    let mut app = App::new(DisksScreen::load());
+    let mut app = App::new(DisksScreen::load(), inventux_core::apps::list);
     let mut terminal = ratatui::try_init().context("could not start the terminal interface")?;
     let result = event_loop(&mut terminal, &mut app);
     ratatui::restore();
@@ -32,7 +48,7 @@ fn event_loop(terminal: &mut DefaultTerminal, app: &mut App) -> anyhow::Result<(
         app.update();
         terminal.draw(|frame| app.draw(frame))?;
 
-        let Some(key) = next_key(app.is_scanning())? else {
+        let Some(key) = next_key(app.is_busy())? else {
             continue;
         };
         if app.is_quit(key) {
@@ -42,8 +58,8 @@ fn event_loop(terminal: &mut DefaultTerminal, app: &mut App) -> anyhow::Result<(
     }
 }
 
-fn next_key(is_scanning: bool) -> io::Result<Option<KeyEvent>> {
-    if is_scanning && !event::poll(SCAN_REFRESH)? {
+fn next_key(is_busy: bool) -> io::Result<Option<KeyEvent>> {
+    if is_busy && !event::poll(BUSY_REFRESH)? {
         return Ok(None);
     }
     let event = event::read()?;
@@ -51,58 +67,72 @@ fn next_key(is_scanning: bool) -> io::Result<Option<KeyEvent>> {
 }
 
 impl App {
-    fn new(disks: DisksScreen) -> Self {
+    fn new(disks: DisksScreen, list_apps: fn() -> Inventory) -> Self {
         Self {
             disks,
-            folders: None,
+            screen: Screen::Disks,
+            list_apps,
         }
     }
 
-    fn is_scanning(&self) -> bool {
-        self.folders
-            .as_ref()
-            .is_some_and(FoldersScreen::is_scanning)
+    fn is_busy(&self) -> bool {
+        match &self.screen {
+            Screen::Disks => false,
+            Screen::Folders(folders) => folders.is_scanning(),
+            Screen::Apps(apps) => apps.is_loading(),
+        }
     }
 
     fn update(&mut self) {
-        if let Some(folders) = &mut self.folders {
-            folders.update();
+        match &mut self.screen {
+            Screen::Disks => {}
+            Screen::Folders(folders) => folders.update(),
+            Screen::Apps(apps) => apps.update(),
         }
     }
 
     fn draw(&mut self, frame: &mut Frame) {
-        match &mut self.folders {
-            Some(folders) => folders.draw(frame),
-            None => self.disks.draw(frame),
+        match &mut self.screen {
+            Screen::Disks => self.disks.draw(frame),
+            Screen::Folders(folders) => folders.draw(frame),
+            Screen::Apps(apps) => apps.draw(frame),
         }
     }
 
     fn is_quit(&self, key: KeyEvent) -> bool {
         let is_ctrl_c = key.code == KeyCode::Char('c') && key.modifiers == KeyModifiers::CONTROL;
-        let is_esc_on_disks = key.code == KeyCode::Esc && self.folders.is_none();
+        let is_on_disks = matches!(self.screen, Screen::Disks);
+        let is_esc_on_disks = key.code == KeyCode::Esc && is_on_disks;
         is_ctrl_c || is_esc_on_disks || key.code == KeyCode::Char('q')
     }
 
     fn handle_key(&mut self, key: KeyCode) {
-        let Some(folders) = &mut self.folders else {
-            self.handle_disks_key(key);
-            return;
+        let next = match &mut self.screen {
+            Screen::Disks => {
+                self.handle_disks_key(key);
+                return;
+            }
+            Screen::Folders(folders) => folders.handle_key(key),
+            Screen::Apps(apps) => apps.handle_key(key),
         };
-        if folders.handle_key(key) == Next::BackToDisks {
-            self.folders = None;
+        if next == Next::BackToDisks {
+            self.screen = Screen::Disks;
         }
     }
 
     fn handle_disks_key(&mut self, key: KeyCode) {
         match key {
             KeyCode::Enter | KeyCode::Right => self.open_folders(),
+            KeyCode::Char('a') => self.screen = Screen::Apps(AppsScreen::open(self.list_apps)),
             _ => self.disks.handle_key(key),
         }
     }
 
     fn open_folders(&mut self) {
-        let device = self.disks.selected_mounted_device();
-        self.folders = device.map(FoldersScreen::open);
+        let Some(device) = self.disks.selected_mounted_device() else {
+            return;
+        };
+        self.screen = Screen::Folders(FoldersScreen::open(device));
     }
 }
 
@@ -113,8 +143,12 @@ mod tests {
     use super::folders::tests::scanning_screen;
     use super::*;
 
+    fn no_apps() -> Inventory {
+        Inventory::default()
+    }
+
     fn app_on_disks() -> App {
-        App::new(DisksScreen::new(Err(DisksError::NotInstalled)))
+        App::new(DisksScreen::new(Err(DisksError::NotInstalled)), no_apps)
     }
 
     #[test]
@@ -137,14 +171,14 @@ mod tests {
     fn esc_leaves_the_folders_before_quitting() {
         let (screen, _sender, progress) = scanning_screen();
         let mut app = app_on_disks();
-        app.folders = Some(screen);
-        assert!(app.is_scanning());
+        app.screen = Screen::Folders(screen);
+        assert!(app.is_busy());
         assert!(app.is_quit(KeyCode::Char('q').into()));
         assert!(!app.is_quit(KeyCode::Esc.into()));
 
         app.handle_key(KeyCode::Esc);
         assert!(progress.is_cancelled());
-        assert!(app.folders.is_none());
+        assert!(matches!(app.screen, Screen::Disks));
         assert!(app.is_quit(KeyCode::Esc.into()));
     }
 
@@ -152,6 +186,26 @@ mod tests {
     fn enter_does_nothing_without_a_mounted_device() {
         let mut app = app_on_disks();
         app.handle_key(KeyCode::Enter);
-        assert!(app.folders.is_none());
+        assert!(matches!(app.screen, Screen::Disks));
+    }
+
+    #[test]
+    fn a_opens_the_apps_and_esc_comes_back() {
+        let mut app = app_on_disks();
+        app.handle_key(KeyCode::Char('a'));
+        assert!(matches!(app.screen, Screen::Apps(_)));
+        assert!(app.is_quit(KeyCode::Char('q').into()));
+        assert!(!app.is_quit(KeyCode::Esc.into()));
+
+        app.handle_key(KeyCode::Esc);
+        assert!(matches!(app.screen, Screen::Disks));
+    }
+
+    #[test]
+    fn loading_apps_keeps_the_screen_refreshing() {
+        let (screen, _sender) = apps::tests::loading_screen();
+        let mut app = app_on_disks();
+        app.screen = Screen::Apps(screen);
+        assert!(app.is_busy());
     }
 }

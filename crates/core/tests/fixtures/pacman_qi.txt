@@ -1,0 +1,117 @@
+Name            : alsa-plugins
+Version         : 1:1.2.12-6
+Description     : Additional ALSA plugins
+Architecture    : x86_64
+URL             : https://www.alsa-project.org
+Licenses        : GPL-2.0-or-later  LGPL-2.1-or-later
+Groups          : None
+Provides        : None
+Depends On      : alsa-lib  libasound.so=2-64  glibc
+Optional Deps   : dbus: for maemo plugin [installed]
+                  ffmpeg: for pcm_a52 plugin [installed]
+                  jack: for pcm_jack plugin [installed]
+                  libavtp: for pcm_aaf plugin
+                  libsamplerate: for rate_samplerate plugin [installed]
+                  libpulse: for conf_pulse, ctl_pulse and pcm_pulse plugins [installed]
+                  speexdsp: for pcm_speex and rate_speexrate plugins [installed]
+Required By     : lib32-alsa-plugins
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 396.72 KiB
+Packager        : Antonio Rojas <arojas@archlinux.org>
+Build Date      : Wed Aug  5 06:58:51 2026
+Install Date    : Sat Dec  5 10:57:15 2026
+Install Reason  : Installed as a dependency for another package
+Install Script  : No
+Validated By    : Signature
+
+Name            : base
+Version         : 3-3
+Description     : Minimal package set to define a basic Arch Linux installation
+Architecture    : any
+URL             : https://www.archlinux.org
+Licenses        : GPL
+Groups          : None
+Provides        : None
+Depends On      : filesystem  gcc-libs  glibc  bash  coreutils  file  findutils  gawk  grep  procps-ng  sed  tar  gettext  pciutils  psmisc  shadow  util-linux  bzip2  gzip  xz  licenses  pacman  archlinux-keyring  systemd  systemd-sysvcompat  iputils  iproute2
+Optional Deps   : linux: bare metal support
+Required By     : None
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 0.00 B
+Packager        : Jan Alexander Steffens (heftig) <heftig@archlinux.org>
+Build Date      : Fri Feb  6 04:32:26 2026
+Install Date    : Thu Nov  5 01:45:30 2026
+Install Reason  : Explicitly installed
+Install Script  : No
+Validated By    : SHA-256 Sum
+
+Name            : btop
+Version         : 1.4.8-1
+Description     : A monitor of system resources, bpytop ported to C++
+Architecture    : x86_64
+URL             : https://github.com/aristocratos/btop
+Licenses        : Apache-2.0
+Groups          : None
+Provides        : None
+Depends On      : glibc  hicolor-icon-theme  libgcc  libstdc++
+Optional Deps   : rocm-smi-lib: AMD GPU support
+Required By     : None
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 1747.06 KiB
+Packager        : Hyacinthe Cartiaux <hyacinthe@archlinux.org>
+Build Date      : Mon Oct 26 04:51:14 2026
+Install Date    : Sat Dec  5 11:05:28 2026
+Install Reason  : Explicitly installed
+Install Script  : No
+Validated By    : Signature
+
+Name            : pacman
+Version         : 7.1.0.r9.g54d9411-4
+Description     : A library-based package manager with dependency support
+Architecture    : x86_64
+URL             : https://www.archlinux.org/pacman/
+Licenses        : GPL-2.0-or-later
+Groups          : None
+Provides        : libalpm.so=16-64
+Depends On      : bash  coreutils  curl  libcurl.so=4-64  gawk  gettext  glibc  gnupg  gpgme  libgpgme.so=45-64  grep  libarchive  libarchive.so=13-64  openssl  libcrypto.so=4-64  pacman-mirrorlist  systemd  libmakepkg-dropins
+Optional Deps   : base-devel: required to use makepkg [installed]
+                  perl-locale-gettext: translation support in makepkg-template
+Required By     : archlinux-keyring  base  base-devel  expac  pacman-contrib  pyalpm  yay
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 5.04 MiB
+Packager        : Pierre Schmitz <pierre@archlinux.org>
+Build Date      : Sat Oct 24 10:09:41 2026
+Install Date    : Sat Dec  5 11:06:31 2026
+Install Reason  : Installed as a dependency for another package
+Install Script  : No
+Validated By    : Signature
+
+Name            : teams-for-linux
+Version         : 2.34.0-1
+Description     : Unofficial Microsoft Teams client for Linux using Electron.
+Architecture    : x86_64
+URL             : https://github.com/IsmaelMartinez/teams-for-linux
+Licenses        : GPL-3.0-only
+Groups          : None
+Provides        : None
+Depends On      : gtk3  libxss  nss
+Optional Deps   : libfido2: WebAuthn with FIDO2 devices
+Required By     : None
+Optional For    : None
+Conflicts With  : None
+Replaces        : None
+Installed Size  : 303.29 MiB
+Packager        : Unknown Packager
+Build Date      : Mon Dec 14 10:59:18 2026
+Install Date    : Mon Dec 14 11:00:10 2026
+Install Reason  : Explicitly installed
+Install Script  : No
+Validated By    : None
+

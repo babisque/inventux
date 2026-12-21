@@ -6,7 +6,8 @@
 
 ## 2. Tech Stack and Architecture
 * **pacman:** `LC_ALL=C pacman -Qi`.
-* **Flatpak:** `flatpak list --app --columns=application,name,version,size,installation`.
+* **Launchers:** `.desktop` files in `/usr/share/applications` without `NoDisplay=true` or `Hidden=true`, mapped to packages with `LC_ALL=C pacman -Qqo`.
+* **Flatpak:** `LC_ALL=C flatpak list --app --columns=application,name,version,size,installation`. Runtimes are not listed.
 
 ## 3. Executable Commands
 * **Dev:** `cargo run -p inventux`
@@ -21,6 +22,7 @@
 ## 5. Code Style and Conventions
 * Each provider implements the same trait.
 * Parsers take a string and are tested with fixtures.
+* `a` opens the screen from the disks screen; `s` sorts by size or name and `p` toggles all packages.
 
 ## 6. Boundaries
 * **Always:** Default to apps with a `.desktop` entry, with a toggle for all packages, and name any data that is missing.

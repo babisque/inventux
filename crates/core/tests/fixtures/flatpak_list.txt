@@ -1,0 +1,4 @@
+org.gimp.GIMP	GNU Image Manipulation Program	2.10.38	1.1 GB	system
+org.mozilla.firefox	Firefox	146.0	312.4 MB	system
+com.example.NoVersion	No Version		45.2 kB	user
+com.example.NoName		1.0	512 bytes	user

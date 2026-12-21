@@ -13,6 +13,7 @@ use ratatui::style::{Style, Stylize};
 use ratatui::text::Line;
 use ratatui::widgets::{Block, Borders, Cell, Paragraph, Row, Table, TableState, Wrap};
 
+use super::Next;
 use super::widgets::{draw_message, percent_bar, right_aligned};
 use crate::format::human_size;
 
@@ -30,12 +31,6 @@ pub struct FoldersScreen {
     device: PathBuf,
     mountpoints: Vec<PathBuf>,
     state: State,
-}
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum Next {
-    Stay,
-    BackToDisks,
 }
 
 enum State {

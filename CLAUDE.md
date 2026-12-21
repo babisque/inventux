@@ -6,7 +6,7 @@ Terminal UI first, GUI later. Specs live in `specs/`; read the relevant one befo
 ## Stack
 - Rust (stable, edition 2024), Cargo workspace
 - `crates/core`: data collection, no UI code
-- `crates/cli`: `inventux` binary (TUI with Ratatui, `--json` output, `check` command)
+- `crates/cli`: `inventux` binary (TUI with Ratatui, `--json` output, `check` command, `mcp` read-only MCP server over stdio)
 
 ## Run commands
 - dev: `cargo run -p inventux`

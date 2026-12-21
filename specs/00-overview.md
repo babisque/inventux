@@ -10,8 +10,9 @@
 * **CLI and data:** clap 4.6, serde 1, serde_json 1.
 * **System and scanning:** rustix 1.1 (`statvfs`), rayon 1.12.
 * **Errors and tests:** thiserror 2 in core, anyhow 1 in the binary, tempfile 3.
+* **MCP:** rmcp 3.16, tokio 1.55, schemars 1.2, see [06](06-mcp-server.md).
 * **Architecture:** `core` collects data, `cli` presents it. Single binary, no daemon.
-* **Order:** [01](01-disks.md), [02](02-folders.md), [03](03-apps.md), [04](04-leftovers.md), [05](05-low-space-alert.md).
+* **Order:** [01](01-disks.md), [02](02-folders.md), [03](03-apps.md), [04](04-leftovers.md), [05](05-low-space-alert.md), [06](06-mcp-server.md).
 
 ## 3. Executable Commands
 * **Dev:** `cargo run -p inventux`

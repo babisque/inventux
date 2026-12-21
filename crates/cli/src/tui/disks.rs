@@ -296,7 +296,7 @@ fn mountpoints_text(device: &Device) -> String {
 
 fn help_line(can_open: bool) -> Line<'static> {
     let open_help = if can_open { "enter open   " } else { "" };
-    Line::from(format!("↑↓ move   {open_help}r refresh   q quit")).dim()
+    Line::from(format!("↑↓ move   {open_help}a apps   r refresh   q quit")).dim()
 }
 
 #[cfg(test)]
@@ -438,14 +438,17 @@ mod tests {
     fn only_mounted_devices_can_be_opened() {
         let mut screen = DisksScreen::new(Ok(vec![sample_disk()]));
         assert!(screen.selected_mounted_device().is_none());
-        assert_eq!(render(&mut screen)[23], "↑↓ move   r refresh   q quit");
+        assert_eq!(
+            render(&mut screen)[23],
+            "↑↓ move   a apps   r refresh   q quit"
+        );
 
         screen.table.select(Some(3));
         let device = screen.selected_mounted_device().unwrap();
         assert_eq!(device.name, "root");
         assert_eq!(
             render(&mut screen)[23],
-            "↑↓ move   enter open   r refresh   q quit"
+            "↑↓ move   enter open   a apps   r refresh   q quit"
         );
     }
 
